@@ -1,0 +1,65 @@
+<!-- Enhanced Learn Path HTML File -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Learn Path</title>
+    <!-- Dark/Light Mode Styles -->
+    <link id="theme-styles" rel="stylesheet" href="style-light.css">
+    <script>
+        // Theme Toggle with localStorage
+        function toggleTheme() {
+            const themeLink = document.getElementById('theme-styles');
+            if (themeLink.getAttribute('href') === 'style-light.css') {
+                themeLink.setAttribute('href', 'style-dark.css');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeLink.setAttribute('href', 'style-light.css');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+        window.onload = () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.getElementById('theme-styles').setAttribute('href', `style-${savedTheme}.css`);
+        };
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Enhanced Learn Path</h1>
+        <button onclick="toggleTheme()">Toggle Dark/Light Mode</button>
+    </header>
+    <nav>
+        <ul>
+            <li><a href="#">Economics</a></li>
+            <li><a href="#">Environmental Science</a></li>
+            <li><a href="#">Literature</a></li>
+        </ul>
+    </nav>
+    <main>
+        <section aria-labelledby="videos">
+            <h2 id="videos">Video Lessons</h2>
+            <!-- Dynamic video loading from an array -->
+            <div id="video-container"></div>
+            <script>
+                const videos = [...Array(20).keys()].map(i => `<video src="video${i}.mp4" controls></video>`);
+                document.getElementById('video-container').innerHTML = videos.join('');
+            </script>
+        </section>
+        <section aria-labelledby="progress">
+            <h2 id="progress">Progress Tracking</h2>
+            <p>Your progress will be tracked here.</p>
+            <!-- Placeholder for progress tracking -->
+        </section>
+        <section aria-labelledby="search">
+            <h2 id="search">Search</h2>
+            <input type="text" placeholder="Search..." />
+            <button>Search</button>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2026 Enhanced Learn Path</p>
+    </footer>
+</body>
+</html>
