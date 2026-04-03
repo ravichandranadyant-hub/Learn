@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnPath — Your Free Learning Navigator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0D0F14;
+  --surface: #141720;
+  --card: #1A1E2C;
+  --card2: #1F2435;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #E8EAF0;
+  --muted: #7A7F96;
+  --soft: #4A5068;
+  --gold: #F5C842;
+  --gold-dim: rgba(245,200,66,0.12);
+  --gold-glow: rgba(245,200,66,0.25);
+  --blue: #4A9EF5;
+  --blue-dim: rgba(74,158,245,0.12);
+  --green: #3DD68C;
+  --green-dim: rgba(61,214,140,0.1);
+  --red: #F56E6E;
+  --red-dim: rgba(245,110,110,0.1);
+  --purple: #A78BFA;
+  --purple-dim: rgba(167,139,250,0.1);
+  --orange: #FB923C;
+  --orange-dim: rgba(251,146,60,0.1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── GRID BACKGROUND ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  height: 60px;
+  background: rgba(13,15,20,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px; font-weight: 800;
+  letter-spacing: -0.03em; color: var(--text);
+}
+.logo span { color: var(--gold); }
+.nav-center { display: flex; gap: 0.25rem; }
+.nav-btn {
+  padding: 6px 14px; border-radius: 8px;
+  font-size: 13px; color: var(--muted);
+  background: none; border: none; cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif;
+  transition: all 0.15s;
+}
+.nav-btn:hover, .nav-btn.active { background: var(--card2); color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 0.75rem; }
+.nav-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 6px 12px;
+}
+.nav-search input {
+  background: none; border: none; outline: none;
+  color: var(--text); font-size: 13px; width: 180px;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.nav-search input::placeholder { color: var(--soft); }
+
+/* ── PAGES ── */
+.page { display: none; min-height: 100vh; padding-top: 60px; position: relative; z-index: 1; }
+.page.active { display: block; }
+
+/* ── HOME ── */
+.hero {
+  padding: 5rem 2.5rem 3rem;
+  max-width: 1100px; margin: 0 auto;
+  text-align: center;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--gold-dim); border: 1px solid rgba(245,200,66,0.2);
+  color: var(--gold); font-size: 12px; font-weight: 500;
+  padding: 5px 14px; border-radius: 50px; margin-bottom: 2rem;
+  letter-spacing: 0.04em;
+}
+.hero-badge::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--gold); }
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(38px, 6vw, 72px);
+  font-weight: 800; line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin-bottom: 1.25rem;
+}
+.hero h1 .hl { color: var(--gold); }
+.hero-sub {
+  font-size: 17px; color: var(--muted); line-height: 1.75;
+  max-width: 560px; margin: 0 auto 2.5rem;
+  font-weight: 300;
+}
+.hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.btn-gold {
+  background: var(--gold); color: #0D0F14;
+  padding: 12px 28px; border-radius: 10px;
+  font-size: 14px; font-weight: 600;
+  border: none; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif;
+  transition: all 0.2s; letter-spacing: 0.01em;
+}
+.btn-gold:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-ghost {
+  background: transparent; color: var(--muted);
+  padding: 12px 28px; border-radius: 10px;
+  font-size: 14px; border: 1px solid var(--border2); cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif; transition: all 0.2s;
+}
+.btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+/* HOW IT WORKS */
+.how-strip {
+  display: flex; justify-content: center; gap: 0;
+  max-width: 900px; margin: 3rem auto;
+  border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+}
+.how-step {
+  flex: 1; padding: 1.5rem;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+.how-step:last-child { border-right: none; }
+.how-icon {
+  font-size: 24px; margin-bottom: 0.75rem;
+  display: block;
+}
+.how-title { font-size: 13px; font-weight: 600; margin-bottom: 0.4rem; color: var(--text); }
+.how-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* SUBJECTS GRID */
+.section-wrap { max-width: 1100px; margin: 0 auto; padding: 0 2.5rem 4rem; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.5rem; }
+.section-label { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; }
+.section-link { font-size: 13px; color: var(--gold); cursor: pointer; background: none; border: none; font-family: 'IBM Plex Sans', sans-serif; }
+.subjects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.subject-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.5rem;
+  cursor: pointer; transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.subject-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--accent-color);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s;
+}
+.subject-card:hover { background: var(--card2); transform: translateY(-2px); border-color: var(--border2); }
+.subject-card:hover::before { transform: scaleX(1); }
+.subj-icon-wrap {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 1rem;
+}
+.subj-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 0.4rem; }
+.subj-desc { font-size: 12px; color: var(--muted); line-height: 1.65; margin-bottom: 1rem; }
+.subj-meta { display: flex; gap: 1rem; font-size: 11px; color: var(--soft); }
+.subj-meta span { display: flex; align-items: center; gap: 4px; }
+
+/* ── SUBJECT PAGE ── */
+#subject-page { }
+.subj-header {
+  padding: 2.5rem 2.5rem 0;
+  max-width: 1100px; margin: 0 auto;
+}
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--muted); font-size: 13px; cursor: pointer;
+  background: none; border: none; font-family: 'IBM Plex Sans', sans-serif;
+  margin-bottom: 1.5rem; transition: color 0.15s;
+}
+.back-btn:hover { color: var(--text); }
+.subj-page-title { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; margin-bottom: 0.5rem; }
+.subj-page-desc { font-size: 15px; color: var(--muted); font-weight: 300; max-width: 600px; }
+.topic-tabs {
+  display: flex; gap: 0.5rem; flex-wrap: wrap;
+  margin-top: 1.5rem; padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.topic-tab {
+  padding: 7px 16px; border-radius: 50px;
+  font-size: 13px; border: 1px solid var(--border); background: none;
+  color: var(--muted); cursor: pointer; font-family: 'IBM Plex Sans', sans-serif;
+  transition: all 0.15s;
+}
+.topic-tab:hover { border-color: var(--border2); color: var(--text); }
+.topic-tab.active { background: var(--gold-dim); border-color: rgba(245,200,66,0.3); color: var(--gold); }
+
+.topics-layout {
+  display: grid; grid-template-columns: 280px 1fr;
+  gap: 0; max-width: 1100px; margin: 0 auto;
+  min-height: calc(100vh - 200px);
+}
+.topics-sidebar {
+  border-right: 1px solid var(--border);
+  padding: 1.5rem;
+  position: sticky; top: 60px; height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+.topics-sidebar::-webkit-scrollbar { width: 4px; }
+.topics-sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+.sidebar-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); margin-bottom: 0.75rem; }
+.topic-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  cursor: pointer; transition: all 0.15s; margin-bottom: 2px;
+}
+.topic-item:hover { background: var(--card); }
+.topic-item.active { background: var(--gold-dim); }
+.topic-item.active .topic-item-name { color: var(--gold); }
+.topic-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--soft); flex-shrink: 0; transition: background 0.15s; }
+.topic-item.active .topic-dot, .topic-item.done .topic-dot { background: var(--green); }
+.topic-item-name { font-size: 13px; color: var(--muted); flex: 1; }
+.topic-item.done .topic-item-name { color: var(--soft); text-decoration: line-through; }
+
+/* ── LESSON PANEL ── */
+.lesson-panel { padding: 2rem 2.5rem; overflow-y: auto; }
+.lesson-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 0.5rem; }
+.lesson-meta { display: flex; gap: 1.5rem; font-size: 12px; color: var(--soft); margin-bottom: 2rem; }
+.lesson-meta span { display: flex; align-items: center; gap: 5px; }
+
+/* TABS within lesson */
+.lesson-tabs { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 2rem; width: fit-content; }
+.lesson-tab {
+  padding: 9px 20px; font-size: 13px; font-weight: 500;
+  border: none; background: none; color: var(--muted);
+  cursor: pointer; font-family: 'IBM Plex Sans', sans-serif;
+  transition: all 0.15s; border-right: 1px solid var(--border);
+}
+.lesson-tab:last-child { border-right: none; }
+.lesson-tab.active { background: var(--card2); color: var(--text); }
+.lesson-tab:hover:not(.active) { background: var(--surface); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* VIDEO LINKS */
+.video-section-title { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1rem; }
+.video-cards { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+.video-card {
+  display: flex; gap: 1rem; align-items: center;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1rem 1.25rem;
+  text-decoration: none; color: inherit;
+  transition: all 0.2s; cursor: pointer;
+}
+.video-card:hover { background: var(--card2); border-color: var(--border2); transform: translateX(4px); }
+.vc-thumb {
+  width: 72px; height: 48px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.vc-body { flex: 1; }
+.vc-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.vc-meta { font-size: 12px; color: var(--soft); display: flex; gap: 12px; }
+.vc-source {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  padding: 3px 10px; border-radius: 50px; flex-shrink: 0;
+}
+.src-yt { background: rgba(255,70,70,0.12); color: #FF4646; }
+.src-np { background: var(--blue-dim); color: var(--blue); }
+.src-mit { background: var(--purple-dim); color: var(--purple); }
+.src-free { background: var(--green-dim); color: var(--green); }
+.vc-arrow { font-size: 16px; color: var(--soft); flex-shrink: 0; transition: transform 0.2s; }
+.video-card:hover .vc-arrow { transform: translateX(4px); color: var(--gold); }
+.external-note {
+  background: var(--blue-dim); border: 1px solid rgba(74,158,245,0.15);
+  border-radius: 10px; padding: 0.75rem 1rem;
+  font-size: 12px; color: var(--blue); margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* EXPLANATION */
+.explanation { }
+.expl-block { margin-bottom: 2rem; }
+.expl-h2 { font-family: 'Lora', serif; font-size: 20px; font-weight: 500; margin-bottom: 0.75rem; color: var(--text); }
+.expl-h3 { font-size: 14px; font-weight: 600; color: var(--gold); margin-bottom: 0.5rem; margin-top: 1.25rem; }
+.expl-p { font-size: 15px; color: #B0B4C8; line-height: 1.85; margin-bottom: 1rem; font-weight: 300; font-family: 'IBM Plex Sans', sans-serif; }
+.expl-formula {
+  background: var(--card2); border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  padding: 1rem 1.25rem; margin: 1rem 0;
+  font-family: 'Lora', serif; font-size: 18px;
+  color: var(--gold); text-align: center; letter-spacing: 0.02em;
+}
+.expl-tip {
+  background: var(--green-dim); border: 1px solid rgba(61,214,140,0.15);
+  border-radius: 10px; padding: 0.75rem 1rem;
+  font-size: 13px; color: var(--green); display: flex; gap: 8px;
+  margin: 1rem 0; line-height: 1.6;
+}
+.key-points { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1rem 0; }
+.key-point {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0.75rem 1rem;
+  font-size: 13px; color: var(--muted); line-height: 1.6;
+}
+.key-point strong { display: block; color: var(--text); font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+
+/* QUIZ */
+.quiz-wrap { }
+.quiz-progress {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.quiz-progress-bar { flex: 1; height: 4px; background: var(--card2); border-radius: 2px; overflow: hidden; }
+.quiz-progress-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width 0.4s; }
+.quiz-progress-label { font-size: 12px; color: var(--soft); white-space: nowrap; }
+.quiz-q-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.75rem;
+}
+.quiz-q-num { font-size: 11px; color: var(--soft); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.75rem; }
+.quiz-q-text { font-family: 'Lora', serif; font-size: 19px; line-height: 1.5; margin-bottom: 1.5rem; }
+.quiz-options { display: flex; flex-direction: column; gap: 0.6rem; }
+.quiz-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: 10px;
+  border: 1px solid var(--border2); cursor: pointer;
+  transition: all 0.15s; background: var(--surface);
+  font-size: 14px; color: var(--muted);
+}
+.quiz-opt:hover:not(.selected):not(.correct):not(.wrong) { border-color: rgba(245,200,66,0.3); color: var(--text); background: var(--card2); }
+.quiz-opt.selected { border-color: rgba(245,200,66,0.4); background: var(--gold-dim); color: var(--gold); }
+.quiz-opt.correct { border-color: rgba(61,214,140,0.4); background: var(--green-dim); color: var(--green); }
+.quiz-opt.wrong { border-color: rgba(245,110,110,0.4); background: var(--red-dim); color: var(--red); }
+.opt-letter {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card2); font-size: 12px; font-weight: 600;
+  flex-shrink: 0; transition: all 0.15s;
+}
+.quiz-opt.selected .opt-letter { background: rgba(245,200,66,0.2); }
+.quiz-opt.correct .opt-letter { background: rgba(61,214,140,0.2); }
+.quiz-opt.wrong .opt-letter { background: rgba(245,110,110,0.2); }
+.quiz-feedback {
+  margin-top: 1rem; padding: 0.875rem 1rem; border-radius: 10px;
+  font-size: 14px; line-height: 1.6; display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { background: var(--green-dim); color: var(--green); border: 1px solid rgba(61,214,140,0.2); }
+.quiz-feedback.wrong { background: var(--red-dim); color: #F5A0A0; border: 1px solid rgba(245,110,110,0.2); }
+.quiz-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; }
+.quiz-score { font-size: 13px; color: var(--soft); }
+.quiz-next {
+  background: var(--gold); color: var(--bg);
+  padding: 10px 24px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; border: none; cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif; transition: opacity 0.2s;
+  display: none;
+}
+.quiz-next:hover { opacity: 0.9; }
+.quiz-result {
+  text-align: center; padding: 2rem; display: none;
+}
+.result-emoji { font-size: 48px; margin-bottom: 1rem; }
+.result-score { font-family: 'Syne', sans-serif; font-size: 48px; font-weight: 800; color: var(--gold); }
+.result-text { font-size: 15px; color: var(--muted); margin: 0.5rem 0 1.5rem; }
+.result-restart {
+  background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(245,200,66,0.2);
+  padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600;
+  border: none; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--gold); color: var(--bg);
+}
+
+/* ABOUT PAGE */
+.about-wrap { max-width: 760px; margin: 0 auto; padding: 3rem 2.5rem; }
+.about-h1 { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; margin-bottom: 1rem; }
+.about-lead { font-size: 18px; color: var(--muted); line-height: 1.7; font-weight: 300; margin-bottom: 2.5rem; border-bottom: 1px solid var(--border); padding-bottom: 2.5rem; }
+.about-section { margin-bottom: 2.5rem; }
+.about-h2 { font-family: 'Lora', serif; font-size: 22px; margin-bottom: 1rem; color: var(--text); }
+.about-p { font-size: 15px; color: var(--muted); line-height: 1.85; font-weight: 300; margin-bottom: 1rem; }
+.model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+.model-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; }
+.model-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+.model-text { font-size: 13px; color: var(--soft); line-height: 1.65; }
+.model-tag { font-size: 11px; padding: 3px 8px; border-radius: 50px; font-weight: 600; display: inline-block; margin-bottom: 0.5rem; }
+.tag-here { background: var(--gold-dim); color: var(--gold); }
+.tag-out { background: var(--blue-dim); color: var(--blue); }
+.source-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+.source-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--card); border-radius: 10px; border: 1px solid var(--border); font-size: 13px; }
+.source-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* RESPONSIVE */
+@media (max-width: 860px) {
+  .topics-layout { grid-template-columns: 1fr; }
+  .topics-sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .subjects-grid { grid-template-columns: 1fr 1fr; }
+  .how-strip { flex-direction: column; }
+  .how-step { border-right: none; border-bottom: 1px solid var(--border); }
+  .how-step:last-child { border-bottom: none; }
+  .model-grid, .key-points { grid-template-columns: 1fr; }
+  nav { padding: 0 1rem; }
+  .nav-search { display: none; }
+}
+@media (max-width: 540px) {
+  .subjects-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="logo">Learn<span>Path</span></div>
+  <div class="nav-center">
+    <button class="nav-btn active" onclick="showPage('home')">Home</button>
+    <button class="nav-btn" onclick="showPage('about')">How It Works</button>
+  </div>
+  <div class="nav-right">
+    <div class="nav-search">
+      <svg width="14" height="14" fill="none" stroke="#7A7F96" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search topics…" id="search-input" oninput="handleSearch(this.value)">
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════ HOME PAGE ════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-badge">100% Free · No Signup · No Ads</div>
+    <h1>Find the <span class="hl">best lessons</span><br>on the internet.</h1>
+    <p class="hero-sub">LearnPath curates the world's top free videos — from YouTube, MIT, and more — and adds its own written guides and quizzes. You watch elsewhere. You practise here.</p>
+    <div class="hero-cta">
+      <button class="btn-gold" onclick="showPage('home'); document.getElementById('subjects-section').scrollIntoView({behavior:'smooth'})">Explore Subjects</button>
+      <button class="btn-ghost" onclick="showPage('about')">How it works →</button>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS STRIP -->
+  <div class="section-wrap">
+    <div class="how-strip">
+      <div class="how-step">
+        <span class="how-icon">📚</span>
+        <div class="how-title">Pick a topic</div>
+        <div class="how-desc">Browse subjects and choose what you want to learn today.</div>
+      </div>
+      <div class="how-step">
+        <span class="how-icon">🔗</span>
+        <div class="how-title">Watch free videos</div>
+        <div class="how-desc">We link you to the best videos on YouTube, MIT OCW, NPTEL & more.</div>
+      </div>
+      <div class="how-step">
+        <span class="how-icon">📝</span>
+        <div class="how-title">Read our notes</div>
+        <div class="how-desc">Written explanations, formulas, and key concepts — all on this site.</div>
+      </div>
+      <div class="how-step">
+        <span class="how-icon">🧠</span>
+        <div class="how-title">Test yourself</div>
+        <div class="how-desc">Interactive quizzes with instant feedback to lock in what you learned.</div>
+      </div>
+    </div>
+
+    <div id="subjects-section">
+      <div class="section-head">
+        <div class="section-label">All Subjects</div>
+      </div>
+      <div class="subjects-grid" id="subjects-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ SUBJECT PAGE ════════════ -->
+<div class="page" id="page-subject">
+  <div class="subj-header" id="subj-header">
+    <button class="back-btn" onclick="showPage('home')">← Back to subjects</button>
+    <div class="subj-page-title" id="subj-page-title"></div>
+    <div class="subj-page-desc" id="subj-page-desc"></div>
+    <div class="topic-tabs" id="topic-tabs"></div>
+  </div>
+  <div class="topics-layout">
+    <div class="topics-sidebar">
+      <div class="sidebar-label">Topics</div>
+      <div id="topics-list"></div>
+    </div>
+    <div class="lesson-panel" id="lesson-panel">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ ABOUT PAGE ════════════ -->
+<div class="page" id="page-about">
+  <div class="about-wrap">
+    <div class="about-h1">How LearnPath Works</div>
+    <p class="about-lead">LearnPath is a free, non-profit education navigator. We don't host videos — we point you to the world's best free ones. We do host original written explanations and quizzes that you can only access here.</p>
+
+    <div class="about-section">
+      <h2 class="about-h2">The two-layer model</h2>
+      <p class="about-p">Every lesson on LearnPath has two layers. One layer lives here. One layer lives on the web.</p>
+      <div class="model-grid">
+        <div class="model-card">
+          <span class="model-tag tag-out">External — opens new tab</span>
+          <div class="model-title">📹 Video Lessons</div>
+          <div class="model-text">We curate the best freely-available videos from YouTube educators, MIT OpenCourseWare, NPTEL (IIT professors), and CrashCourse. Clicking takes you to their site — we never host their content.</div>
+        </div>
+        <div class="model-card">
+          <span class="model-tag tag-here">On LearnPath — stays here</span>
+          <div class="model-title">📝 Notes + Quizzes</div>
+          <div class="model-text">Our volunteer educators write original explanations, formulas, and worked examples. Quizzes are fully original. These are only on LearnPath — they complement the videos, not duplicate them.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-section">
+      <h2 class="about-h2">Why no copyright issues?</h2>
+      <p class="about-p">Linking to publicly available content is legal everywhere. We are a directory — like a library catalogue that points you to books in other libraries. We do not embed, download, re-upload, or reproduce any video.</p>
+      <p class="about-p">Our written notes and quizzes are 100% original works by our contributors, published under Creative Commons.</p>
+    </div>
+
+    <div class="about-section">
+      <h2 class="about-h2">Video sources we link to</h2>
+      <div class="source-list">
+        <div class="source-item"><div class="source-dot" style="background:#FF4646"></div><strong>YouTube</strong> — Free channels like 3Blue1Brown, Veritasium, CrashCourse, Khan Academy</div>
+        <div class="source-item"><div class="source-dot" style="background:var(--purple)"></div><strong>MIT OpenCourseWare</strong> — Full university lectures, free, no login</div>
+        <div class="source-item"><div class="source-dot" style="background:var(--blue)"></div><strong>NPTEL</strong> — IIT & IISc professors, outstanding for STEM</div>
+        <div class="source-item"><div class="source-dot" style="background:var(--green)"></div><strong>CrashCourse</strong> — Animated explainers on YouTube, all free</div>
+        <div class="source-item"><div class="source-dot" style="background:var(--orange)"></div><strong>Ted-Ed</strong> — Short, high-quality animated lessons on YouTube</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ DATA ════════════ -->
+<script>
+const SUBJECTS = [
+  {
+    id:'math', name:'Mathematics', icon:'∑', color:'var(--gold)',
+    bg:'var(--gold-dim)', desc:'From arithmetic to calculus — structured, step-by-step.',
+    topics: 18, videos: 42,
+    topicList: [
+      { id:'algebra', name:'Algebra Basics',
+        desc:'Variables, equations, and the logic of algebra.',
+        videos:[
+          { title:'Algebra Basics: What Is Algebra?', channel:'Math Antics', duration:'8:49', src:'YouTube', srcClass:'src-yt', thumb:'📐', url:'https://www.youtube.com/watch?v=NybHckSEQBI' },
+          { title:'Introduction to Algebra', channel:'Khan Academy', duration:'10:22', src:'YouTube', srcClass:'src-yt', thumb:'✏️', url:'https://www.youtube.com/watch?v=MlZCQuL1uKM' },
+          { title:'Algebra I Full Course', channel:'CrashCourse', duration:'13:10', src:'YouTube', srcClass:'src-yt', thumb:'🎓', url:'https://www.youtube.com/watch?v=NybHckSEQBI' },
+        ],
+        explanation: {
+          title:'What is Algebra?',
+          body:[
+            { type:'p', text:'Algebra is a branch of mathematics that uses symbols — usually letters like x and y — to represent numbers and quantities whose values are not yet known.' },
+            { type:'h3', text:'The Core Idea' },
+            { type:'p', text:'Instead of asking "what is 3 + ? = 7", algebra lets us write: 3 + x = 7. We then "solve" for x by doing the same operation on both sides of the equation.' },
+            { type:'formula', text:'3 + x = 7  →  x = 7 − 3  →  x = 4' },
+            { type:'h3', text:'Why algebra matters' },
+            { type:'p', text:'Algebra is the foundation of all higher mathematics, physics, engineering, computer science, economics, and data analysis. Every time you see a formula, algebra built it.' },
+            { type:'tip', text:'💡 Key habit: Whatever you do to one side of an equation, do to the other side too. The "=" sign is a balance.' },
+            { type:'keypoints', items:[
+              { title:'Variables', text:'Letters that stand for unknown numbers (x, y, n, ...)' },
+              { title:'Expressions', text:'A group of terms: 3x + 5 (no equals sign)' },
+              { title:'Equations', text:'Two expressions set equal: 3x + 5 = 11' },
+              { title:'Solving', text:'Finding the value of the variable that makes the equation true' },
+            ]},
+          ]
+        },
+        quiz:[
+          { q:'If 2x = 14, what is x?', opts:['5','6','7','8'], ans:2, exp:'Divide both sides by 2: 14 ÷ 2 = 7.' },
+          { q:'Which of these is an equation (not just an expression)?', opts:['3x + 2','5y','x² − 1','2x + 3 = 9'], ans:3, exp:'An equation has an "=" sign. Only "2x + 3 = 9" has one.' },
+          { q:'If x + 9 = 15, what is x?', opts:['4','5','6','7'], ans:2, exp:'Subtract 9 from both sides: 15 − 9 = 6.' },
+          { q:'What does "solving" an equation mean?', opts:['Drawing its graph','Finding the value of the variable','Simplifying both sides','Adding like terms'], ans:1, exp:'Solving means finding the value of the unknown variable that makes the equation true.' },
+        ]
+      },
+      { id:'geometry', name:'Geometry',
+        desc:'Shapes, angles, area, and the world we can see.',
+        videos:[
+          { title:'Geometry Introduction', channel:'Math Antics', duration:'11:12', src:'YouTube', srcClass:'src-yt', thumb:'📐', url:'https://www.youtube.com/watch?v=302eJ3TzJQU' },
+          { title:'Basic Geometry: Language & Labels', channel:'CrashCourse', duration:'9:05', src:'YouTube', srcClass:'src-yt', thumb:'🔺', url:'https://www.youtube.com/watch?v=ORyjiRxvGEg' },
+        ],
+        explanation:{
+          title:'Geometry Fundamentals',
+          body:[
+            { type:'p', text:'Geometry is the branch of mathematics concerned with shapes, sizes, and the properties of space. The word comes from Greek: "geo" (earth) + "metria" (measurement).' },
+            { type:'h3', text:'Core shapes and their area formulas' },
+            { type:'formula', text:'Rectangle: A = l × w' },
+            { type:'formula', text:'Triangle: A = ½ × b × h' },
+            { type:'formula', text:'Circle: A = π r²' },
+            { type:'h3', text:'Angles' },
+            { type:'p', text:'Angles are measured in degrees (°). A right angle is 90°. A straight line is 180°. A full circle is 360°.' },
+            { type:'tip', text:'💡 The angles inside any triangle always add up to exactly 180°.' },
+            { type:'keypoints', items:[
+              { title:'Point', text:'A location in space — no size, just position' },
+              { title:'Line', text:'Infinite length, no width, perfectly straight' },
+              { title:'Polygon', text:'A closed shape made of straight sides' },
+              { title:'Perimeter', text:'Total distance around the outside of a shape' },
+            ]},
+          ]
+        },
+        quiz:[
+          { q:'What is the area of a rectangle with length 6 and width 4?', opts:['10','20','24','28'], ans:2, exp:'Area = length × width = 6 × 4 = 24.' },
+          { q:'How many degrees are in a right angle?', opts:['45°','90°','180°','360°'], ans:1, exp:'A right angle is exactly 90°.' },
+          { q:'What is the sum of all angles inside a triangle?', opts:['90°','180°','270°','360°'], ans:1, exp:'The interior angles of any triangle always sum to 180°.' },
+        ]
+      },
+      { id:'calculus', name:'Calculus',
+        desc:'Derivatives, integrals, and the mathematics of change.',
+        videos:[
+          { title:'The Essence of Calculus', channel:'3Blue1Brown', duration:'17:04', src:'YouTube', srcClass:'src-yt', thumb:'🔵', url:'https://www.youtube.com/watch?v=WUvTyaaNkzM' },
+          { title:'Calculus at a Fifth Grade Level', channel:'Tibees', duration:'11:19', src:'YouTube', srcClass:'src-yt', thumb:'📊', url:'https://www.youtube.com/watch?v=TzDhdvVg9_c' },
+          { title:'MIT 18.01 Single Variable Calculus', channel:'MIT OpenCourseWare', duration:'51:00', src:'MIT OCW', srcClass:'src-mit', thumb:'🏫', url:'https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/' },
+        ],
+        explanation:{
+          title:'Introduction to Calculus',
+          body:[
+            { type:'p', text:'Calculus is the mathematics of change and accumulation. It was invented independently by Isaac Newton and Gottfried Wilhelm Leibniz in the 17th century.' },
+            { type:'h3', text:'Two big ideas' },
+            { type:'p', text:'Differential calculus studies how things change — it answers "how fast?" Integral calculus studies how things accumulate — it answers "how much?"' },
+            { type:'formula', text:'Derivative of xⁿ = n · xⁿ⁻¹' },
+            { type:'formula', text:'∫ xⁿ dx = xⁿ⁺¹ / (n+1) + C' },
+            { type:'tip', text:'💡 The derivative of position is velocity. The derivative of velocity is acceleration. Calculus is literally how physics works.' },
+            { type:'keypoints', items:[
+              { title:'Limit', text:'What a function approaches as input gets close to a value' },
+              { title:'Derivative', text:'The instantaneous rate of change (slope of tangent line)' },
+              { title:'Integral', text:'The area under a curve (accumulation of change)' },
+              { title:'Fundamental Theorem', text:'Differentiation and integration are inverse operations' },
+            ]},
+          ]
+        },
+        quiz:[
+          { q:'What does a derivative measure?', opts:['Area under a curve','The average value','The rate of change','Total accumulation'], ans:2, exp:'A derivative measures the instantaneous rate of change — how fast something is changing at a specific point.' },
+          { q:'What is the derivative of x²?', opts:['x','2x','x²','2x²'], ans:1, exp:'Using the power rule: d/dx(xⁿ) = nxⁿ⁻¹. So d/dx(x²) = 2x¹ = 2x.' },
+          { q:'What operation is the inverse of differentiation?', opts:['Factoring','Integration','Squaring','Limits'], ans:1, exp:'Integration is the inverse of differentiation — this is the Fundamental Theorem of Calculus.' },
+        ]
+      },
+    ]
+  },
+  {
+    id:'physics', name:'Physics', icon:'⚛', color:'var(--blue)',
+    bg:'var(--blue-dim)', desc:'Forces, energy, waves — understanding the physical universe.',
+    topics: 14, videos: 38,
+    topicList:[
+      { id:'newton', name:"Newton's Laws",
+        desc:'The three laws that govern all motion.',
+        videos:[
+          { title:"Newton's Laws of Motion", channel:'CrashCourse Physics', duration:'9:58', src:'YouTube', srcClass:'src-yt', thumb:'🍎', url:'https://www.youtube.com/watch?v=kKKM8Y-u7ds' },
+          { title:'Forces and Newton\'s Laws', channel:'Khan Academy', duration:'12:30', src:'YouTube', srcClass:'src-yt', thumb:'🔭', url:'https://www.youtube.com/watch?v=ou9YMWlJgkE' },
+          { title:'Classical Mechanics — MIT 8.01', channel:'MIT OpenCourseWare', duration:'50:00', src:'MIT OCW', srcClass:'src-mit', thumb:'🏫', url:'https://ocw.mit.edu/courses/8-01-physics-i-fall-2003/' },
+        ],
+        explanation:{
+          title:"Newton's Three Laws of Motion",
+          body:[
+            { type:'p', text:"Isaac Newton published his three laws of motion in 1687. They are the foundation of classical mechanics and accurately describe the motion of almost everything we encounter in daily life." },
+            { type:'h3', text:'First Law — Inertia' },
+            { type:'formula', text:'An object at rest stays at rest; an object in motion stays in motion — unless acted on by a net external force.' },
+            { type:'h3', text:'Second Law — F = ma' },
+            { type:'formula', text:'F = m × a' },
+            { type:'p', text:'Force equals mass times acceleration. If you push harder (more force) on the same object, it accelerates more. A heavier object requires more force to achieve the same acceleration.' },
+            { type:'h3', text:'Third Law — Action & Reaction' },
+            { type:'formula', text:'For every action, there is an equal and opposite reaction.' },
+            { type:'tip', text:'💡 When you push against a wall, the wall pushes back on you with the same force. That\'s why your hand doesn\'t go through it!' },
+            { type:'keypoints', items:[
+              { title:'Mass (m)', text:'Amount of matter in an object, measured in kg' },
+              { title:'Force (F)', text:'A push or pull, measured in Newtons (N)' },
+              { title:'Acceleration (a)', text:'Rate of change of velocity, in m/s²' },
+              { title:'Inertia', text:'The tendency of an object to resist changes in its motion' },
+            ]},
+          ]
+        },
+        quiz:[
+          { q:'What does Newton\'s Second Law state?', opts:['Objects at rest stay at rest','F = ma','Every action has an equal reaction','Gravity is constant'], ans:1, exp:'F = ma: Force equals mass times acceleration. This is Newton\'s 2nd Law.' },
+          { q:'A 5 kg object accelerates at 3 m/s². What is the net force?', opts:['2 N','8 N','15 N','20 N'], ans:2, exp:'F = m × a = 5 × 3 = 15 N.' },
+          { q:'What property of matter resists changes in motion?', opts:['Friction','Gravity','Inertia','Momentum'], ans:2, exp:"Inertia is an object's resistance to changes in its state of motion — the core idea of Newton's First Law." },
+          { q:"Newton's Third Law says every action has:", opts:['A greater reaction','An equal and opposite reaction','A smaller reaction','No reaction'], ans:1, exp:"For every action force, there is an equal in magnitude and opposite in direction reaction force." },
+        ]
+      },
+      { id:'waves', name:'Waves & Sound',
+        desc:'Oscillations, frequency, wavelength and how sound travels.',
+        videos:[
+          { title:'Waves: Light, Sound, and the Nature of Reality', channel:'Veritasium', duration:'13:37', src:'YouTube', srcClass:'src-yt', thumb:'〰️', url:'https://www.youtube.com/watch?v=Iuv6hY6zsd0' },
+          { title:'Introduction to Waves', channel:'CrashCourse Physics', duration:'9:46', src:'YouTube', srcClass:'src-yt', thumb:'🔊', url:'https://www.youtube.com/watch?v=L_qNNP58kHY' },
+        ],
+        explanation:{
+          title:'Waves and Sound',
+          body:[
+            { type:'p', text:'A wave is a disturbance that transfers energy through matter or space without permanently displacing the matter. Sound is a mechanical wave — it needs a medium (like air) to travel through.' },
+            { type:'h3', text:'Key wave quantities' },
+            { type:'formula', text:'v = f × λ  (speed = frequency × wavelength)' },
+            { type:'p', text:'Frequency (f) is measured in Hertz (Hz) — the number of wave cycles per second. Wavelength (λ) is the distance between two identical points on the wave (e.g. crest to crest).' },
+            { type:'tip', text:'💡 Sound travels at ~343 m/s in air at room temperature, but ~1,480 m/s in water — much faster!' },
+            { type:'keypoints', items:[
+              { title:'Amplitude', text:'Height of the wave — related to energy and volume' },
+              { title:'Frequency', text:'Cycles per second (Hz) — determines pitch for sound' },
+              { title:'Wavelength', text:'Distance of one full cycle' },
+              { title:'Transverse vs Longitudinal', text:'Transverse: vibration perpendicular to travel. Longitudinal: vibration parallel (like sound)' },
+            ]},
+          ]
+        },
+        quiz:[
+          { q:'What is frequency measured in?', opts:['Metres','Newtons','Hertz','Joules'], ans:2, exp:'Frequency is measured in Hertz (Hz), which means cycles per second.' },
+          { q:'If a wave has speed 340 m/s and wavelength 2 m, what is its frequency?', opts:['170 Hz','340 Hz','680 Hz','1360 Hz'], ans:0, exp:'f = v/λ = 340/2 = 170 Hz.' },
+          { q:'Sound is what type of wave?', opts:['Transverse','Electromagnetic','Longitudinal','Gravitational'], ans:2, exp:'Sound is a longitudinal mechanical wave — air molecules vibrate parallel to the direction of travel.' },
+        ]
+      },
+    ]
+  },
+  {
+    id:'biology', name:'Biology', icon:'🧬', color:'var(--green)',
+    bg:'var(--green-dim)', desc:'Life, cells, genetics, and ecosystems.',
+    topics: 16, videos: 35,
+    topicList:[
+      { id:'cells', name:'Cell Biology',
+        desc:'The building block of all life.',
+        videos:[
+          { title:'Introduction to Cells: The Grand Cell Tour', channel:'CrashCourse Biology', duration:'12:45', src:'YouTube', srcClass:'src-yt', thumb:'🔬', url:'https://www.youtube.com/watch?v=8IlzKri08kk' },
+          { title:'The Inner Life of the Cell', channel:'HHMI BioInteractive', duration:'8:22', src:'YouTube', srcClass:'src-yt', thumb:'🧫', url:'https://www.youtube.com/watch?v=B_zD3NxSsD8' },
+        ],
+        explanation:{
+          title:'The Cell — Building Block of Life',
+          body:[
+            { type:'p', text:'The cell is the fundamental unit of life. All living organisms are made of one or more cells. Cells were first described by Robert Hooke in 1665.' },
+            { type:'h3', text:'Two types of cells' },
+            { type:'p', text:'Prokaryotic cells (bacteria) have no nucleus. Eukaryotic cells (plants, animals, fungi) have a membrane-bound nucleus that holds the DNA.' },
+            { type:'h3', text:'Key organelles in eukaryotic cells' },
+            { type:'keypoints', items:[
+              { title:'Nucleus', text:'Control centre — contains DNA with genetic instructions' },
+              { title:'Mitochondria', text:'"Powerhouse" — produces ATP energy through respiration' },
+              { title:'Ribosome', text:'Makes proteins by reading RNA instructions' },
+              { title:'Cell membrane', text:'Controls what enters and exits the cell' },
+              { title:'Chloroplast', text:'(Plant cells only) converts sunlight to glucose' },
+              { title:'Cell wall', text:'(Plant cells) rigid outer layer for support' },
+            ]},
+            { type:'tip', text:'💡 Mitochondrial DNA is inherited only from your mother — this is used in genetic ancestry tracing.' },
+          ]
+        },
+        quiz:[
+          { q:'Which organelle is called the "powerhouse of the cell"?', opts:['Nucleus','Ribosome','Mitochondria','Chloroplast'], ans:2, exp:'The mitochondria produce ATP (energy) via cellular respiration — earning the "powerhouse" nickname.' },
+          { q:'Which type of cell has no membrane-bound nucleus?', opts:['Animal cell','Plant cell','Prokaryotic cell','Fungal cell'], ans:2, exp:'Prokaryotic cells (like bacteria) lack a membrane-bound nucleus — their DNA floats in the cytoplasm.' },
+          { q:'What does the ribosome do?', opts:['Store energy','Make proteins','Control cell division','Digest waste'], ans:1, exp:'Ribosomes synthesise (build) proteins by reading messenger RNA instructions.' },
+          { q:'Which organelle is found in plant cells but NOT animal cells?', opts:['Mitochondria','Ribosome','Nucleus','Chloroplast'], ans:3, exp:'Chloroplasts are only in plant (and algae) cells — they carry out photosynthesis using sunlight.' },
+        ]
+      },
+      { id:'genetics', name:'Genetics & DNA',
+        desc:'Heredity, genes, and how traits are passed on.',
+        videos:[
+          { title:'DNA Structure and Replication', channel:'CrashCourse Biology', duration:'14:59', src:'YouTube', srcClass:'src-yt', thumb:'🧬', url:'https://www.youtube.com/watch?v=8kK2zwjRV0M' },
+          { title:'Heredity: Crash Course Biology', channel:'CrashCourse', duration:'10:17', src:'YouTube', srcClass:'src-yt', thumb:'🫀', url:'https://www.youtube.com/watch?v=CBezq1fFUEA' },
+        ],
+        explanation:{
+          title:'Genetics & DNA',
+          body:[
+            { type:'p', text:"DNA (Deoxyribonucleic Acid) is the molecule that carries genetic instructions in all known living organisms. Its structure — a double helix — was discovered by Watson, Crick, Franklin, and Wilkins in 1953." },
+            { type:'formula', text:'Gene → mRNA (transcription) → Protein (translation)' },
+            { type:'h3', text:"Mendel's Laws" },
+            { type:'p', text:'Gregor Mendel discovered the basic laws of heredity in the 1860s by breeding pea plants. He found that traits are inherited in predictable ratios.' },
+            { type:'keypoints', items:[
+              { title:'Gene', text:'A segment of DNA that codes for a specific trait or protein' },
+              { title:'Allele', text:'Different versions of the same gene (e.g. brown vs blue eyes)' },
+              { title:'Dominant', text:'Allele expressed even when only one copy is present' },
+              { title:'Recessive', text:'Allele only expressed when two copies are present' },
+            ]},
+            { type:'tip', text:'💡 You have ~20,000 genes in every cell of your body. All 3 billion base pairs of your DNA stretched out would be ~2 metres long!' },
+          ]
+        },
+        quiz:[
+          { q:'What does DNA stand for?', opts:['Deoxyribonucleic Acid','Deoxyribose Nucleic Amine','Double Nucleic Acid','Dynamic Nucleic Acid'], ans:0, exp:'DNA = Deoxyribonucleic Acid — a nucleic acid that stores genetic information.' },
+          { q:'What is the shape of the DNA molecule?', opts:['Single helix','Triple helix','Double helix','Sphere'], ans:2, exp:'DNA has a double helix structure — like a twisted ladder. This was discovered in 1953.' },
+          { q:'A recessive trait is expressed when:', opts:['One copy is present','Two dominant copies are present','Two recessive copies are present','No copies are present'], ans:2, exp:'Recessive alleles are only expressed in the phenotype when two copies of the recessive allele are present (homozygous recessive).' },
+        ]
+      },
+    ]
+  },
+  {
+    id:'chemistry', name:'Chemistry', icon:'⚗️', color:'var(--orange)',
+    bg:'var(--orange-dim)', desc:'Atoms, reactions, and the science of matter.',
+    topics: 12, videos: 30,
+    topicList:[
+      { id:'atoms', name:'Atoms & Elements',
+        desc:'The fundamental particles that make up everything.',
+        videos:[
+          { title:'What is an Atom?', channel:'Ted-Ed', duration:'5:29', src:'YouTube', srcClass:'src-yt', thumb:'⚛️', url:'https://www.youtube.com/watch?v=oSCX78-8-q0' },
+          { title:'Atomic Structure', channel:'CrashCourse Chemistry', duration:'11:00', src:'YouTube', srcClass:'src-yt', thumb:'🔵', url:'https://www.youtube.com/watch?v=FSyAehMdpyI' },
+          { title:'The Periodic Table: Crash Course', channel:'CrashCourse', duration:'11:10', src:'YouTube', srcClass:'src-yt', thumb:'📊', url:'https://www.youtube.com/watch?v=0RRVV4Diomg' },
+        ],
+        explanation:{
+          title:'Atoms and the Periodic Table',
+          body:[
+            { type:'p', text:'An atom is the smallest unit of a chemical element that retains its chemical properties. Atoms are made of three subatomic particles.' },
+            { type:'keypoints', items:[
+              { title:'Proton', text:'Positive charge (+1). Found in the nucleus. Determines the element.' },
+              { title:'Neutron', text:'No charge (0). Found in the nucleus. Determines isotope.' },
+              { title:'Electron', text:'Negative charge (-1). Orbits the nucleus. Determines bonding.' },
+            ]},
+            { type:'h3', text:'Atomic number and mass' },
+            { type:'formula', text:'Atomic number = number of protons' },
+            { type:'formula', text:'Mass number = protons + neutrons' },
+            { type:'p', text:'The periodic table organises all 118 known elements by increasing atomic number. Elements in the same column (group) have similar chemical properties.' },
+            { type:'tip', text:'💡 Over 99.9% of an atom is empty space. If a hydrogen nucleus were the size of a football, its electron would orbit about 5 km away!' },
+          ]
+        },
+        quiz:[
+          { q:'What determines which chemical element an atom is?', opts:['Number of neutrons','Number of electrons','Number of protons','Atomic mass'], ans:2, exp:'The number of protons (atomic number) determines the element. Carbon always has 6 protons.' },
+          { q:'Where are protons and neutrons found?', opts:['Electron shell','Nucleus','Orbital','Valence band'], ans:1, exp:'Protons and neutrons are both found in the nucleus — the dense central core of the atom.' },
+          { q:'What charge do electrons carry?', opts:['Positive','Neutral','Negative','Variable'], ans:2, exp:'Electrons carry a negative charge (-1). They orbit the nucleus in shells/orbitals.' },
+          { q:'If an atom has 8 protons and 8 neutrons, what is its mass number?', opts:['8','16','4','64'], ans:1, exp:'Mass number = protons + neutrons = 8 + 8 = 16. This is Oxygen-16.' },
+        ]
+      },
+    ]
+  },
+  {
+    id:'cs', name:'Computer Science', icon:'</>', color:'var(--purple)',
+    bg:'var(--purple-dim)', desc:'Coding, algorithms, and how computers think.',
+    topics: 11, videos: 28,
+    topicList:[
+      { id:'howcomputers', name:'How Computers Work',
+        desc:'Binary, logic gates, and the basics of computing.',
+        videos:[
+          { title:'How Computers Work (Series)', channel:'Code.org', duration:'6:00', src:'YouTube', srcClass:'src-yt', thumb:'💻', url:'https://www.youtube.com/watch?v=OAx_6-wdslM' },
+          { title:'Inside the CPU', channel:'CrashCourse CS', duration:'13:23', src:'YouTube', srcClass:'src-yt', thumb:'🖥️', url:'https://www.youtube.com/watch?v=FZGugFqdr60' },
+          { title:'CS50 Lecture 0 — Scratch', channel:'Harvard CS50', duration:'1:30:00', src:'YouTube', srcClass:'src-yt', thumb:'🎓', url:'https://www.youtube.com/watch?v=IDDmrzzB14M' },
+        ],
+        explanation:{
+          title:'How Computers Work',
+          body:[
+            { type:'p', text:"A computer is a machine that processes information. At its core, everything a computer does reduces to manipulating two states: 0 and 1. This is called binary." },
+            { type:'h3', text:'Binary — the language of computers' },
+            { type:'formula', text:'0 and 1 = Off and On = False and True' },
+            { type:'p', text:'All numbers, letters, images, and sounds in a computer are encoded as sequences of 0s and 1s. A single 0 or 1 is a bit. Eight bits make a byte.' },
+            { type:'h3', text:'Core components' },
+            { type:'keypoints', items:[
+              { title:'CPU', text:'The brain — executes instructions millions/billions of times per second' },
+              { title:'RAM', text:'Short-term memory — stores data the CPU is currently using' },
+              { title:'Storage (SSD/HDD)', text:'Long-term memory — holds data even when powered off' },
+              { title:'GPU', text:'Handles graphics and parallel computation' },
+            ]},
+            { type:'tip', text:'💡 Modern CPUs can execute over 3 billion instructions per second. Yet they still only understand 0s and 1s.' },
+          ]
+        },
+        quiz:[
+          { q:'How many bits are in one byte?', opts:['4','8','16','32'], ans:1, exp:'1 byte = 8 bits. This is a fundamental unit of digital information.' },
+          { q:'What does CPU stand for?', opts:['Central Power Unit','Computer Processing Unit','Central Processing Unit','Core Power Unit'], ans:2, exp:'CPU = Central Processing Unit — the primary component that executes program instructions.' },
+          { q:'What is binary?', opts:['A programming language','A number system with only 0 and 1','A type of computer chip','A storage format'], ans:1, exp:'Binary is a base-2 number system using only 0 and 1. All digital computers operate in binary.' },
+          { q:'Which memory type is temporary and lost when power is removed?', opts:['SSD','HDD','ROM','RAM'], ans:3, exp:'RAM (Random Access Memory) is volatile — its contents are lost when power is removed. It holds currently-running programs.' },
+        ]
+      },
+    ]
+  },
+  {
+    id:'history', name:'History', icon:'🏛', color:'var(--red)',
+    bg:'var(--red-dim)', desc:'Ancient civilisations to modern world events.',
+    topics: 20, videos: 45,
+    topicList:[
+      { id:'ancientindia', name:'Ancient India',
+        desc:'Indus Valley, Vedic period, and the great empires.',
+        videos:[
+          { title:'Ancient India — Indus Valley Civilisation', channel:'CrashCourse World History', duration:'11:42', src:'YouTube', srcClass:'src-yt', thumb:'🏛', url:'https://www.youtube.com/watch?v=n7ndRwqJYDM' },
+          { title:'The Maurya Empire', channel:'Ted-Ed', duration:'5:12', src:'YouTube', srcClass:'src-yt', thumb:'👑', url:'https://www.youtube.com/watch?v=NhtKNPzDqNs' },
+          { title:'History of India', channel:'NPTEL', duration:'55:00', src:'NPTEL', srcClass:'src-np', thumb:'📚', url:'https://nptel.ac.in/courses/109104045' },
+        ],
+        explanation:{
+          title:'Ancient India — A Summary',
+          body:[
+            { type:'p', text:'India has one of the world\'s oldest continuous civilisations, dating back over 5,000 years. Three major phases define ancient Indian history.' },
+            { type:'h3', text:'1. Indus Valley Civilisation (3300–1300 BCE)' },
+            { type:'p', text:'Also called the Harappan Civilisation, it flourished in what is now Pakistan and northwest India. Cities like Mohenjo-daro and Harappa had advanced urban planning, sewage systems, and a script that has not yet been fully deciphered.' },
+            { type:'h3', text:'2. Vedic Period (1500–600 BCE)' },
+            { type:'p', text:'The Indo-Aryan migration brought Sanskrit and the Vedic texts — the Rigveda, Samaveda, Yajurveda, and Atharvaveda. This period saw the development of the caste system and early Hinduism.' },
+            { type:'h3', text:'3. Maurya Empire (322–185 BCE)' },
+            { type:'formula', text:'Founded by Chandragupta Maurya, peak under Emperor Ashoka' },
+            { type:'p', text:"Ashoka, after the bloody Kalinga War, converted to Buddhism and spread its principles across Asia. His rock edicts are among the earliest written records in the subcontinent." },
+            { type:'tip', text:"💡 The Indus Valley Civilisation's Mohenjo-daro had a sophisticated sewage system that rivalled Rome's — built 2,000 years earlier." },
+            { type:'keypoints', items:[
+              { title:'Harappa & Mohenjo-daro', text:'Major Indus Valley cities, ~2600–1900 BCE' },
+              { title:'Sanskrit', text:'Classical language of Vedic texts, still used in religious ceremonies' },
+              { title:'Ashoka', text:'Mauryan emperor who spread Buddhism; symbols on India\'s flag come from his pillars' },
+              { title:'Gupta Empire', text:'Later "Golden Age" of India (320–550 CE) for art, science, mathematics' },
+            ]},
+          ]
+        },
+        quiz:[
+          { q:'Where was the Indus Valley Civilisation located?', opts:['Only in present-day India','Present-day Pakistan and northwest India','Central Asia','South India and Sri Lanka'], ans:1, exp:'The Indus Valley (Harappan) Civilisation was in what is now Pakistan and northwest India, in the Indus River basin.' },
+          { q:'Which Mauryan emperor converted to Buddhism after the Kalinga War?', opts:['Chandragupta','Bindusara','Ashoka','Vikramaditya'], ans:2, exp:"Emperor Ashoka was horrified by the casualties at Kalinga (~261 BCE) and converted to Buddhism, spreading it across Asia." },
+          { q:'What language was used in Vedic sacred texts?', opts:['Tamil','Pali','Prakrit','Sanskrit'], ans:3, exp:'The Vedic texts — including the four Vedas — were composed in Sanskrit, which remains the classical language of Hindu scripture.' },
+          { q:'Which period is known as the "Golden Age" of ancient India?', opts:['Indus Valley Period','Vedic Period','Maurya Empire','Gupta Empire'], ans:3, exp:"The Gupta Empire (320–550 CE) is called India's Golden Age for its achievements in mathematics, astronomy, art, and literature." },
+        ]
+      },
+    ]
+  },
+];
+
+// ── APP STATE ──
+let currentSubject = null;
+let currentTopicIdx = 0;
+let currentLessonTab = 'videos';
+let quizState = {};
+let completedTopics = {};
+
+// ── INIT ──
+function init(){
+  renderSubjects();
+}
+
+function renderSubjects(){
+  const grid = document.getElementById('subjects-grid');
+  grid.innerHTML = SUBJECTS.map((s,i) => `
+    <div class="subject-card" style="--accent-color:${s.color}" onclick="openSubject('${s.id}')">
+      <div class="subj-icon-wrap" style="background:${s.bg}">
+        <span style="font-family:monospace;font-size:20px;color:${s.color}">${s.icon}</span>
+      </div>
+      <div class="subj-name">${s.name}</div>
+      <div class="subj-desc">${s.desc}</div>
+      <div class="subj-meta">
+        <span>📹 ${s.videos} videos</span>
+        <span>📝 ${s.topics} topics</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openSubject(id){
+  currentSubject = SUBJECTS.find(s=>s.id===id);
+  currentTopicIdx = 0;
+  document.getElementById('subj-page-title').textContent = currentSubject.name;
+  document.getElementById('subj-page-desc').textContent = currentSubject.desc;
+  renderTopicTabs();
+  renderTopicsList();
+  renderLesson(0);
+  showPage('subject');
+}
+
+function renderTopicTabs(){
+  // category tabs (simplified - just shows all)
+  document.getElementById('topic-tabs').innerHTML = `
+    <button class="topic-tab active">All Topics</button>
+  `;
+}
+
+function renderTopicsList(){
+  const list = document.getElementById('topics-list');
+  list.innerHTML = currentSubject.topicList.map((t,i)=>`
+    <div class="topic-item ${i===currentTopicIdx?'active':''} ${completedTopics[currentSubject.id+'-'+i]?'done':''}"
+         onclick="selectTopic(${i})">
+      <div class="topic-dot"></div>
+      <div class="topic-item-name">${t.name}</div>
+    </div>
+  `).join('');
+}
+
+function selectTopic(idx){
+  currentTopicIdx = idx;
+  currentLessonTab = 'videos';
+  renderTopicsList();
+  renderLesson(idx);
+}
+
+function renderLesson(idx){
+  const topic = currentSubject.topicList[idx];
+  const panel = document.getElementById('lesson-panel');
+  panel.innerHTML = `
+    <div class="lesson-title">${topic.name}</div>
+    <div class="lesson-meta">
+      <span>📹 ${topic.videos.length} videos</span>
+      <span>📝 Written notes</span>
+      <span>🧠 ${topic.quiz.length} quiz questions</span>
+    </div>
+    <div class="lesson-tabs">
+      <button class="lesson-tab active" onclick="switchLessonTab('videos',this)">📹 Watch Videos</button>
+      <button class="lesson-tab" onclick="switchLessonTab('explain',this)">📝 Explanation</button>
+      <button class="lesson-tab" onclick="switchLessonTab('quiz',this)">🧠 Quiz</button>
+    </div>
+    <div class="tab-panel active" id="tp-videos">${renderVideos(topic)}</div>
+    <div class="tab-panel" id="tp-explain">${renderExplanation(topic)}</div>
+    <div class="tab-panel" id="tp-quiz">${renderQuiz(topic,idx)}</div>
+  `;
+  initQuiz(topic, idx);
+}
+
+function switchLessonTab(name, btn){
+  currentLessonTab = name;
+  document.querySelectorAll('.lesson-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tp-'+name).classList.add('active');
+}
+
+function renderVideos(topic){
+  return `
+    <div class="external-note">
+      ℹ️ These videos open on their original platform (YouTube, MIT OCW, NPTEL). LearnPath only links to them — we never host video content.
+    </div>
+    <div class="video-section-title">Recommended Videos — Best to Watch First</div>
+    <div class="video-cards">
+      ${topic.videos.map(v=>`
+        <a class="video-card" href="${v.url}" target="_blank" rel="noopener noreferrer">
+          <div class="vc-thumb" style="background:rgba(255,255,255,0.05)">${v.thumb}</div>
+          <div class="vc-body">
+            <div class="vc-title">${v.title}</div>
+            <div class="vc-meta">
+              <span>${v.channel}</span>
+              <span>⏱ ${v.duration}</span>
+            </div>
+          </div>
+          <div class="vc-source ${v.srcClass}">${v.src}</div>
+          <div class="vc-arrow">↗</div>
+        </a>
+      `).join('')}
+    </div>
+    <div style="margin-top:1rem;padding:1rem;background:var(--card2);border-radius:12px;font-size:13px;color:var(--muted);">
+      ✅ After watching, come back here and read the <strong style="color:var(--text);cursor:pointer" onclick="document.querySelector('[onclick*=explain]').click()">Written Explanation →</strong> to reinforce your understanding, then take the <strong style="color:var(--gold);cursor:pointer" onclick="document.querySelector('[onclick*=quiz]').click()">Quiz →</strong>
+    </div>
+  `;
+}
+
+function renderExplanation(topic){
+  const e = topic.explanation;
+  let html = `<div class="explanation"><div class="expl-h2">${e.title}</div>`;
+  e.body.forEach(b=>{
+    if(b.type==='p') html += `<p class="expl-p">${b.text}</p>`;
+    else if(b.type==='h3') html += `<div class="expl-h3">${b.text}</div>`;
+    else if(b.type==='formula') html += `<div class="expl-formula">${b.text}</div>`;
+    else if(b.type==='tip') html += `<div class="expl-tip">${b.text}</div>`;
+    else if(b.type==='keypoints') {
+      html += `<div class="key-points">${b.items.map(k=>`<div class="key-point"><strong>${k.title}</strong>${k.text}</div>`).join('')}</div>`;
+    }
+  });
+  html += `</div>`;
+  return html;
+}
+
+function renderQuiz(topic, topicIdx){
+  return `<div class="quiz-wrap" id="quiz-wrap-${topicIdx}">
+    <div class="quiz-progress">
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qpf-${topicIdx}" style="width:0%"></div></div>
+      <div class="quiz-progress-label" id="qpl-${topicIdx}">0 / ${topic.quiz.length}</div>
+    </div>
+    <div id="qcontent-${topicIdx}"></div>
+  </div>`;
+}
+
+function initQuiz(topic, topicIdx){
+  quizState[topicIdx] = { current:0, score:0, answered:false };
+  showQuestion(topic, topicIdx);
+}
+
+function showQuestion(topic, topicIdx){
+  const state = quizState[topicIdx];
+  const q = topic.quiz[state.current];
+  if(!q){ showResult(topic, topicIdx); return; }
+  state.answered = false;
+  const opts = q.opts.map((o,i)=>`
+    <div class="quiz-opt" onclick="answerQuiz(${topicIdx},${i},${q.ans},this)" id="qopt-${topicIdx}-${i}">
+      <div class="opt-letter">${'ABCD'[i]}</div>
+      ${o}
+    </div>
+  `).join('');
+  document.getElementById(`qcontent-${topicIdx}`).innerHTML = `
+    <div class="quiz-q-card">
+      <div class="quiz-q-num">Question ${state.current+1} of ${topic.quiz.length}</div>
+      <div class="quiz-q-text">${q.q}</div>
+      <div class="quiz-options">${opts}</div>
+      <div class="quiz-feedback" id="qfb-${topicIdx}"></div>
+      <div class="quiz-controls">
+        <div class="quiz-score">Score: ${state.score} / ${state.current}</div>
+        <button class="quiz-next" id="qnext-${topicIdx}" onclick="nextQuestion(${topicIdx})">Next →</button>
+      </div>
+    </div>
+  `;
+  updateProgress(topic, topicIdx);
+}
+
+function answerQuiz(topicIdx, chosen, correct, el){
+  const state = quizState[topicIdx];
+  if(state.answered) return;
+  state.answered = true;
+  const topic = currentSubject.topicList[topicIdx];
+  const q = topic.quiz[state.current];
+  const opts = el.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach((o,i)=>{
+    if(i===correct) o.classList.add('correct');
+    else if(i===chosen && chosen!==correct) o.classList.add('wrong');
+  });
+  const fb = document.getElementById(`qfb-${topicIdx}`);
+  if(chosen===correct){
+    state.score++;
+    fb.className='quiz-feedback correct show';
+    fb.innerHTML = '✅ Correct! ' + q.exp;
+  } else {
+    fb.className='quiz-feedback wrong show';
+    fb.innerHTML = '❌ Not quite. ' + q.exp;
+  }
+  document.getElementById(`qnext-${topicIdx}`).style.display='block';
+  updateProgress(topic, topicIdx);
+}
+
+function nextQuestion(topicIdx){
+  const topic = currentSubject.topicList[topicIdx];
+  quizState[topicIdx].current++;
+  if(quizState[topicIdx].current >= topic.quiz.length){
+    showResult(topic, topicIdx);
+  } else {
+    showQuestion(topic, topicIdx);
+  }
+}
+
+function showResult(topic, topicIdx){
+  const state = quizState[topicIdx];
+  const pct = Math.round(state.score/topic.quiz.length*100);
+  const emoji = pct>=80?'🎉':pct>=50?'👍':'📖';
+  const msg = pct>=80?'Excellent! You nailed it.':pct>=50?'Good effort! Review the explanation and try again.':'Keep studying — watch the videos and re-read the notes.';
+  completedTopics[currentSubject.id+'-'+topicIdx] = pct>=60;
+  renderTopicsList();
+  document.getElementById(`qcontent-${topicIdx}`).innerHTML = `
+    <div class="quiz-result" style="display:block">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-score">${pct}%</div>
+      <p class="result-text">${state.score} / ${topic.quiz.length} correct — ${msg}</p>
+      <button class="result-restart" onclick="initQuiz(currentSubject.topicList[${topicIdx}],${topicIdx})">Try Again</button>
+    </div>
+  `;
+}
+
+function updateProgress(topic, topicIdx){
+  const state = quizState[topicIdx];
+  const pct = (state.current/topic.quiz.length)*100;
+  const el = document.getElementById(`qpf-${topicIdx}`);
+  const lbl = document.getElementById(`qpl-${topicIdx}`);
+  if(el) el.style.width = pct+'%';
+  if(lbl) lbl.textContent = state.current+' / '+topic.quiz.length;
+}
+
+// ── NAVIGATION ──
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(name==='home') document.querySelectorAll('.nav-btn')[0].classList.add('active');
+  if(name==='about') document.querySelectorAll('.nav-btn')[1].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── SEARCH ──
+function handleSearch(q){
+  if(!q.trim()) return;
+  const lower = q.toLowerCase();
+  let results = [];
+  SUBJECTS.forEach(s=>{
+    s.topicList.forEach(t=>{
+      if(t.name.toLowerCase().includes(lower) || s.name.toLowerCase().includes(lower)){
+        results.push({subject:s, topic:t, topicIdx:s.topicList.indexOf(t)});
+      }
+    });
+  });
+  if(results.length>0){
+    currentSubject = results[0].subject;
+    currentTopicIdx = results[0].topicIdx;
+    openSubject(results[0].subject.id);
+    selectTopic(results[0].topicIdx);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
